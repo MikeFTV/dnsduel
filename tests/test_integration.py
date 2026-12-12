@@ -32,6 +32,7 @@ def test_four_fake_servers(servers):
     assert sorted(w.domain for w in reps["liar"].rewrites) == DOMAINS
     assert reps["liar"].rewrites[0].reason == "bogus"
     assert not reps["mute"].reachable and reps["mute"].lost == 4
+    assert reps["mute"].state == "down" and reps["h1"].state == "up"
     assert verdict(list(reps.values())).resolver.name in ("h1", "h2")
 
 

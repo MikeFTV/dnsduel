@@ -44,3 +44,11 @@ def test_loss_median_and_reachability():
     assert round(reps["a"].loss_pct) == 33
     assert not reps["b"].reachable and reps["b"].median_ms is None
     assert analyze([a, b], att)[-1].resolver == b  # unreachable ranks last
+
+
+def test_refused_state():
+    a = Resolver("a", "10.0.0.1")
+    att = [Attempt(a, "x.org", "other", 12.0), Attempt(a, "x.org", "other", 14.0)]
+    rep = analyze([a], att)[0]
+    assert rep.state == "refused" and rep.reachable and rep.median_ms == 13
+    assert verdict([rep]) is None

@@ -26,12 +26,20 @@ class Report:
     sent: int = 0
     answered: int = 0
     ok: int = 0
+    nx: int = 0
     median_ms: Optional[float] = None
     rewrites: List[Rewrite] = field(default_factory=list)
 
     @property
     def lost(self) -> int:
         return self.sent - self.answered
+
+    @property
+    def state(self) -> str:
+        """up, refused (replies but never an usable answer) or down."""
+        if not self.answered:
+            return "down"
+        return "up" if self.ok or self.nx else "refused"
 
     @property
     def reachable(self) -> bool:
@@ -73,6 +81,7 @@ def analyze(resolvers: Iterable[Resolver], attempts: Iterable[Attempt]) -> List[
             if a.addresses:
                 addrs[a.domain][a.resolver].update(a.addresses)
         elif a.status == "nxdomain":
+            reports[a.resolver].nx += 1
             nx[a.domain].add(a.resolver)
         else:
             other_replies[a.domain][a.resolver] += 1

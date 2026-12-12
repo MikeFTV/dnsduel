@@ -92,6 +92,7 @@ def to_dict(reps: Sequence[Report], best: Optional[Report], domains, tries, time
             "name": r.resolver.name,
             "host": r.resolver.host,
             "port": r.resolver.port,
+            "state": r.state,
             "reachable": r.reachable,
             "sent": r.sent,
             "answered": r.answered,
@@ -116,7 +117,7 @@ def render(reps: Sequence[Report], best: Optional[Report], color: bool) -> str:
         med = "%.0f ms" % r.median_ms if r.reachable else "-"
         loss = "%d/%d" % (r.lost, r.sent)
         rew = str(len(r.rewrites)) if r.reachable else "-"
-        state = "up" if r.reachable else "DOWN"
+        state = {"up": "up", "refused": "ERROR", "down": "DOWN"}[r.state]
         rows.append((str(i), r.resolver.name, label(r), state, med, loss, rew, r))
     head = ("#", "Resolver", "Address", "State", "Median", "Lost", "Rewrites")
     widths = [max(len(head[c]), *(len(row[c]) for row in rows)) for c in range(7)]
@@ -129,7 +130,7 @@ def render(reps: Sequence[Report], best: Optional[Report], color: bool) -> str:
     for row in rows:
         rep = row[7]
         cells = [cell(row[c], c) for c in range(7)]
-        if not rep.reachable:
+        if rep.state != "up":
             line = paint("  ".join(cells), "31")
         elif rep.rewrites:
             line = paint("  ".join(cells), "33")
