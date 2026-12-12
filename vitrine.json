@@ -1,0 +1,1 @@
+{"domaine": "sécurité", "description": "Checks which public DNS resolvers really work from your network and flags the ones that rewrite answers.", "sujets": ["dns", "resolver", "censorship", "privacy", "network", "python", "command-line"], "preuves": ["https://news.ycombinator.com/item?id=50836021", "https://blog.cloudflare.com/1111-withdrawal-from-belgium/"]}
