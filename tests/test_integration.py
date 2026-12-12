@@ -121,3 +121,12 @@ def test_invalid_domain_exits_2_without_traceback(capsys):
     assert e.value.code == 2
     err = capsys.readouterr().err
     assert "invalid domain 'a..b'" in err and "Traceback" not in err
+
+
+def test_nodata_reply_is_not_ok():
+    with FakeServer("nodata") as srv:
+        r = Resolver("nodata", "127.0.0.1", srv.port)
+        att = run_probes([r], ["one.test"], tries=1, timeout=0.4)
+    assert att[0].status == "nodata" and not att[0].addresses
+    rep = analyze([r], att)[0]
+    assert rep.ok == 0 and rep.state == "refused" and verdict([rep]) is None

@@ -22,7 +22,7 @@ class Resolver:
 class Attempt:
     resolver: Resolver
     domain: str
-    status: str  # ok, nxdomain, servfail, other, timeout, error
+    status: str  # ok, nodata, nxdomain, servfail, other, timeout, error
     ms: Optional[float] = None
     addresses: Sequence[str] = ()
 
@@ -59,7 +59,7 @@ def query_once(resolver: Resolver, domain: str, timeout: float) -> Attempt:
             elif reply.rcode == dns.RCODE_SERVFAIL:
                 status = "servfail"
             elif reply.rcode == dns.RCODE_NOERROR:
-                status = "ok"
+                status = "ok" if reply.addresses else "nodata"
             else:
                 status = "other"
             return Attempt(resolver, domain, status, ms, tuple(reply.addresses))

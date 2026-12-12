@@ -52,3 +52,25 @@ def test_refused_state():
     rep = analyze([a], att)[0]
     assert rep.state == "refused" and rep.reachable and rep.median_ms == 13
     assert verdict([rep]) is None
+
+
+def test_nodata_is_not_ok_and_never_wins_the_verdict():
+    a, b = Resolver("a", "10.0.0.1"), Resolver("b", "10.0.0.2")
+    att = [Attempt(a, "x.org", "nodata", 1.0),
+           ok(b, "x.org", ["8.8.4.4"], 50)]
+    reps = {r.resolver.name: r for r in analyze([a, b], att)}
+    assert reps["a"].ok == 0 and reps["a"].answered == 1
+    assert reps["a"].state == "refused"
+    assert verdict(reps.values()).resolver == b
+
+
+def test_missing_ms_is_excluded_from_medians():
+    a = Resolver("a", "10.0.0.1")
+    att = [ok(a, "x.org", ["8.8.4.4"], 20), Attempt(a, "x.org", "servfail", None),
+           ok(a, "x.org", ["8.8.4.4"], 30)]
+    assert analyze([a], att)[0].median_ms == 25
+
+
+def test_only_missing_ms_gives_no_median():
+    a = Resolver("a", "10.0.0.1")
+    assert analyze([a], [Attempt(a, "x.org", "servfail", None)])[0].median_ms is None

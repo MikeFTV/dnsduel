@@ -49,7 +49,7 @@ Verdict: Cloudflare (1.1.1.1) is the fastest with no rewrite detected, median 7 
 | Value | Meaning |
 |---|---|
 | `up` | The resolver answered with addresses. |
-| `REFUSED` | The resolver replied with an error code instead of an address, such as REFUSED (code 5): it will not answer queries from your network. dnsduel is working. On the network used for the capture above, OpenDNS, Quad9 and Mullvad did this. |
+| `REFUSED` | The resolver replied with an error code or an empty answer instead of an address, such as REFUSED (code 5): it will not answer queries from your network. dnsduel is working. On the network used for the capture above, OpenDNS, Quad9 and Mullvad did this. |
 | `DOWN` | No reply to any question. |
 | `Rewrites` | Suspicious answers from this resolver. Counted: a non-global address (such as 0.0.0.0) that no other resolver returned; an address that no other answer matches, same /24 included, when at least two others answered with addresses; NXDOMAIN while at least two others return addresses and more of them do than answer NXDOMAIN. `-` means no reply. |
 

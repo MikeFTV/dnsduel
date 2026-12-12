@@ -12,7 +12,7 @@ def honest_ip(domain: str) -> str:
 
 
 class FakeServer:
-    """mode: 'honest', 'zero' (answers 0.0.0.0), 'nx' (NXDOMAIN) or 'mute'."""
+    """mode: 'honest', 'zero' (answers 0.0.0.0), 'nx' (NXDOMAIN), 'nodata' (NOERROR, no answer) or 'mute'."""
 
     def __init__(self, mode: str):
         self.mode = mode
@@ -56,6 +56,8 @@ class FakeServer:
         domain = ".".join(labels)
         if self.mode == "nx":
             return qid + struct.pack("!HHHHH", 0x8183, 1, 0, 0, 0) + question
+        if self.mode == "nodata":
+            return qid + struct.pack("!HHHHH", 0x8180, 1, 0, 0, 0) + question
         ip = "0.0.0.0" if self.mode == "zero" else honest_ip(domain)
         rdata = bytes(int(x) for x in ip.split("."))
         # answer name is a compression pointer to the question at offset 12

@@ -10,7 +10,7 @@ from typing import Dict, Iterable, List, Optional, Set
 
 from .probe import Attempt, Resolver
 
-REPLIED = ("ok", "nxdomain", "servfail", "other")
+REPLIED = ("ok", "nodata", "nxdomain", "servfail", "other")
 
 
 @dataclass
@@ -36,7 +36,7 @@ class Report:
 
     @property
     def state(self) -> str:
-        """up, refused (replies but never an usable answer) or down."""
+        """up, refused (replies, but never with an address or NXDOMAIN) or down."""
         if not self.answered:
             return "down"
         return "up" if self.ok or self.nx else "refused"
@@ -75,7 +75,8 @@ def analyze(resolvers: Iterable[Resolver], attempts: Iterable[Attempt]) -> List[
         if a.status not in REPLIED:
             continue
         rep.answered += 1
-        times[a.resolver].append(a.ms or 0.0)
+        if a.ms is not None:
+            times[a.resolver].append(a.ms)
         if a.status == "ok":
             rep.ok += 1
             if a.addresses:
