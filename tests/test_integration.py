@@ -4,7 +4,7 @@ import pytest
 
 from dnsduel import cli
 from dnsduel.analysis import analyze, verdict
-from dnsduel.probe import Resolver, run_probes
+from dnsduel.probe import Attempt, Resolver, run_probes
 
 from fake_dns import FakeServer, honest_ip
 
@@ -57,6 +57,7 @@ def test_cli_table_no_color_when_not_a_tty(servers, capsys):
     out = capsys.readouterr().out
     assert "\033[" not in out
     assert "Verdict:" in out and "DOWN" in out and "Rewrites" in out
+    assert "with no rewrite detected" in out
 
 
 def test_cli_json(servers, capsys):
@@ -104,3 +105,19 @@ def test_system_resolvers_parse(tmp_path):
     f.write_text("# c\nnameserver 192.0.2.7\nnameserver ::1\nsearch x\nnameserver 192.0.2.8\n")
     assert [r.host for r in cli.system_resolvers(str(f))] == ["192.0.2.7", "192.0.2.8"]
     assert cli.system_resolvers(str(tmp_path / "missing")) == []
+
+
+def test_table_shows_refused_state():
+    a = Resolver("a", "10.0.0.1")
+    rep = analyze([a], [Attempt(a, "x.org", "other", 12.0)])[0]
+    assert rep.state == "refused"
+    out = cli.render([rep], None, False)
+    assert "REFUSED" in out and "ERROR" not in out
+
+
+def test_invalid_domain_exits_2_without_traceback(capsys):
+    with pytest.raises(SystemExit) as e:
+        cli.main(["--domains", "a..b", "--only", "custom"])
+    assert e.value.code == 2
+    err = capsys.readouterr().err
+    assert "invalid domain 'a..b'" in err and "Traceback" not in err

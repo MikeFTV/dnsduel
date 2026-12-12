@@ -52,6 +52,8 @@ def query_once(resolver: Resolver, domain: str, timeout: float) -> Attempt:
                 continue  # garbage: keep waiting for a proper reply
             if reply.qid != qid:
                 continue  # stale or spoofed reply for another query
+            if reply.question.lower().rstrip(".") != domain.lower().rstrip("."):
+                continue  # reply to a question we did not ask
             if reply.rcode == dns.RCODE_NXDOMAIN:
                 status = "nxdomain"
             elif reply.rcode == dns.RCODE_SERVFAIL:

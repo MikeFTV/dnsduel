@@ -9,7 +9,7 @@ import os
 import sys
 from typing import List, Optional, Sequence
 
-from . import __version__
+from . import __version__, dns
 from .analysis import Report, analyze, verdict
 from .probe import Resolver, run_probes
 
@@ -117,7 +117,7 @@ def render(reps: Sequence[Report], best: Optional[Report], color: bool) -> str:
         med = "%.0f ms" % r.median_ms if r.reachable else "-"
         loss = "%d/%d" % (r.lost, r.sent)
         rew = str(len(r.rewrites)) if r.reachable else "-"
-        state = {"up": "up", "refused": "ERROR", "down": "DOWN"}[r.state]
+        state = {"up": "up", "refused": "REFUSED", "down": "DOWN"}[r.state]
         rows.append((str(i), r.resolver.name, label(r), state, med, loss, rew, r))
     head = ("#", "Resolver", "Address", "State", "Median", "Lost", "Rewrites")
     widths = [max(len(head[c]), *(len(row[c]) for row in rows)) for c in range(7)]
@@ -145,7 +145,7 @@ def render(reps: Sequence[Report], best: Optional[Report], color: bool) -> str:
     if best is None:
         out.append(paint("Verdict: no resolver gave clean answers.", "31;1"))
     else:
-        out.append(paint("Verdict: %s (%s) is the fastest that answers correctly, median %.0f ms."
+        out.append(paint("Verdict: %s (%s) is the fastest with no rewrite detected, median %.0f ms."
                          % (best.resolver.name, label(best), best.median_ms), "32;1"))
     return "\n".join(out)
 
@@ -157,6 +157,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     domains = [d.strip() for d in args.domains.split(",") if d.strip()] if args.domains else DEFAULT_DOMAINS
     if not domains:
         build_parser().error("--domains is empty")
+    for d in domains:
+        try:
+            dns.build_query(d)
+        except dns.DNSError as exc:
+            build_parser().error(f"invalid domain {d!r}: {exc}")
 
     pool = BUILTIN + system_resolvers() + args.add
     seen, resolvers = set(), []

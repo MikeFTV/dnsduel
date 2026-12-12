@@ -4,7 +4,7 @@ dnsduel sends the same DNS questions to a set of public resolvers from your own 
 
 ## Why
 
-Cloudflare had to withdraw its 1.1.1.1 resolver from Belgium, and the news went around: [the Hacker News thread](https://news.ycombinator.com/item?id=50836021) reached 1190 points and 726 comments, and Cloudflare explained the situation in [its own post](https://blog.cloudflare.com/1111-withdrawal-from-belgium/). The obvious follow-up question is what still works from where you sit. A resolver can be reachable and slow. It can be fast and refuse you. It can answer quickly with an address that is not the real one. Whether that happens depends on your network, so the only useful test is one that runs on your network.
+Cloudflare had to withdraw its 1.1.1.1 resolver from Belgium, and the news went around: [the Hacker News thread](https://news.ycombinator.com/item?id=50836021) reached 1190 points and 726 comments, and Cloudflare explained the situation in [its own post](https://blog.cloudflare.com/1111-withdrawal-from-belgium/). The obvious follow-up question is what still works from where you sit. A resolver can answer fast and still refuse your network. Worse, it can hand back an address that no other resolver agrees with. Whether that happens depends on your network, so the only useful test is one that runs on your network.
 
 ![demo](docs/demo.gif)
 
@@ -31,22 +31,27 @@ dnsduel
 It asks each resolver for the A records of five domains (wikipedia.org, example.com, python.org, archlinux.org, debian.org), three times each, all at once. That is 15 questions per resolver. Here is what it printed on my machine:
 
 ```
-#  Resolver    Address         State  Median   Lost  Rewrites
-1  system      127.0.0.53      up       0 ms   0/15         0
-2  DNS4EU      86.54.11.100    up       7 ms   0/15         0
-3  Cloudflare  1.1.1.1         up      12 ms   0/15         0
-4  Google      8.8.8.8         up      14 ms   0/15         0
-5  AdGuard     94.140.14.14    up      21 ms   0/15         0
-6  OpenDNS     208.67.222.222  ERROR   15 ms   0/15         0
-7  Quad9       9.9.9.9         ERROR   15 ms   0/15         0
-8  Mullvad     194.242.2.2     ERROR   23 ms  12/15         0
+#  Resolver    Address         State    Median   Lost  Rewrites
+1  Cloudflare  1.1.1.1         up         7 ms   0/15         0
+2  Google      8.8.8.8         up        11 ms   0/15         0
+3  system      127.0.0.53      up        12 ms   0/15         0
+4  DNS4EU      86.54.11.100    up        12 ms   0/15         0
+5  AdGuard     94.140.14.14    up        20 ms   0/15         0
+6  Quad9       9.9.9.9         REFUSED    9 ms   0/15         0
+7  OpenDNS     208.67.222.222  REFUSED   10 ms   0/15         0
+8  Mullvad     194.242.2.2     REFUSED   18 ms  12/15         0
 
-Verdict: system (127.0.0.53) is the fastest that answers correctly, median 0 ms.
+Verdict: Cloudflare (1.1.1.1) is the fastest with no rewrite detected, median 7 ms.
 ```
 
-How to read it. `system` is whatever `/etc/resolv.conf` points to; here that is a local caching stub on 127.0.0.53, which is why it says 0 ms. The three `ERROR` rows replied, but with a DNS error code instead of an address. I checked by hand: OpenDNS, Quad9 and Mullvad all returned REFUSED (code 5) to plain UDP queries from this machine. I did not find out why. `Lost` counts questions that got no reply at all, and Mullvad dropped 12 of 15. `Rewrites` counts suspicious answers, and it is 0 everywhere in this run.
+## States
 
-When a resolver does return something suspicious, a line under the table names it, for example `! Foo: example.com returns 0.0.0.0, absent from every other answer`.
+| Value | Meaning |
+|---|---|
+| `up` | The resolver answered with addresses. |
+| `REFUSED` | The resolver replied with an error code instead of an address, such as REFUSED (code 5): it will not answer queries from your network. dnsduel is working. On the network used for the capture above, OpenDNS, Quad9 and Mullvad did this. |
+| `DOWN` | No reply to any question. |
+| `Rewrites` | Suspicious answers from this resolver. Counted: a non-global address (such as 0.0.0.0) that no other resolver returned; an address that no other answer matches, same /24 included, when at least two others answered with addresses; NXDOMAIN while at least two others return addresses and more of them do than answer NXDOMAIN. `-` means no reply. |
 
 ## How it works
 
