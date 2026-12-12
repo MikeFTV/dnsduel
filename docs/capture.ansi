@@ -1,11 +1,11 @@
 [1m#  Resolver    Address         State  Median   Lost  Rewrites[0m
-1  DNS4EU      86.54.11.100    [32mup   [0m    7 ms   0/15         0
-2  system      127.0.0.53      [32mup   [0m    7 ms   0/15         0
-3  Cloudflare  1.1.1.1         [32mup   [0m    7 ms   0/15         0
-4  OpenDNS     208.67.222.222  [32mup   [0m    8 ms   0/15         0
-5  Quad9       9.9.9.9         [32mup   [0m   10 ms   0/15         0
-6  Google      8.8.8.8         [32mup   [0m   12 ms   0/15         0
-7  AdGuard     94.140.14.14    [32mup   [0m   20 ms   0/15         0
-8  Mullvad     194.242.2.2     [32mup   [0m   23 ms  12/15         0
+1  system      127.0.0.53      [32mup   [0m    0 ms   0/15         0
+2  DNS4EU      86.54.11.100    [32mup   [0m    7 ms   0/15         0
+3  Cloudflare  1.1.1.1         [32mup   [0m   12 ms   0/15         0
+4  Google      8.8.8.8         [32mup   [0m   14 ms   0/15         0
+5  AdGuard     94.140.14.14    [32mup   [0m   21 ms   0/15         0
+[31m6  OpenDNS     208.67.222.222  ERROR   15 ms   0/15         0[0m
+[31m7  Quad9       9.9.9.9         ERROR   15 ms   0/15         0[0m
+[31m8  Mullvad     194.242.2.2     ERROR   23 ms  12/15         0[0m
 
-[32;1mVerdict: DNS4EU (86.54.11.100) is the fastest that answers correctly, median 7 ms.[0m
+[32;1mVerdict: system (127.0.0.53) is the fastest that answers correctly, median 0 ms.[0m

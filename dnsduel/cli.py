@@ -23,7 +23,7 @@ BUILTIN = [
     Resolver("DNS4EU", "86.54.11.100"),
 ]
 
-DEFAULT_DOMAINS = ["wikipedia.org", "github.com", "python.org", "example.com", "archlinux.org"]
+DEFAULT_DOMAINS = ["wikipedia.org", "example.com", "python.org", "archlinux.org", "debian.org"]
 
 
 def system_resolvers(path: str = "/etc/resolv.conf") -> List[Resolver]:

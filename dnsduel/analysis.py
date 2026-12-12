@@ -118,7 +118,7 @@ def analyze(resolvers: Iterable[Resolver], attempts: Iterable[Attempt]) -> List[
 
 
 def rank_key(rep: Report):
-    return (not rep.reachable, rep.median_ms if rep.median_ms is not None else 0.0)
+    return (rep.state != "up", bool(rep.rewrites), rep.median_ms if rep.median_ms is not None else 0.0)
 
 
 def verdict(reports: Iterable[Report]) -> Optional[Report]:
