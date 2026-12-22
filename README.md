@@ -99,7 +99,7 @@ The built-in list: Cloudflare 1.1.1.1, Google 8.8.8.8, Quad9 9.9.9.9, OpenDNS 20
 * Plain UDP on port 53 only. DNS over HTTPS and DNS over TLS are not tested, so a resolver that refuses UDP from you may still work in a browser.
 * IPv4 only: it asks for A records and ignores IPv6 nameservers.
 * A different address is not always a lie. CDNs hand out different servers depending on where you are and when you ask. To limit false alarms the tool treats two addresses in the same /24 as agreeing, and it only flags a resolver when at least two others answered. It still gets it wrong sometimes: while I was testing, github.com made my system resolver look like a liar because it returned 20.250.119.67 where the others returned other addresses, so github.com is not in the default list.
-* The check needs company. With fewer than three resolvers answering there is nothing to compare against, and only the obvious cases (NXDOMAIN, 0.0.0.0, loopback, private ranges) are caught.
+* The check needs company. With fewer than three resolvers answering there is nothing to compare against: only non-global addresses (0.0.0.0, loopback, private ranges) that no other resolver returned are caught. An unseen address or an NXDOMAIN needs at least two other resolvers answering with addresses.
 * Medians depend on timing noise and on caches. A local stub reads as 0 ms.
 * A burst of queries can trip rate limits on some resolvers. Lower `--tries` if that bothers you.
 

@@ -28,7 +28,8 @@ class Attempt:
 
 
 def query_once(resolver: Resolver, domain: str, timeout: float) -> Attempt:
-    packet = dns.build_query(domain)
+    wanted = dns.normalize_name(domain)  # the reply carries the punycode form
+    packet = dns.build_query(wanted)
     qid = int.from_bytes(packet[:2], "big")
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
@@ -52,7 +53,7 @@ def query_once(resolver: Resolver, domain: str, timeout: float) -> Attempt:
                 continue  # garbage: keep waiting for a proper reply
             if reply.qid != qid:
                 continue  # stale or spoofed reply for another query
-            if reply.question.lower().rstrip(".") != domain.lower().rstrip("."):
+            if reply.question.lower().rstrip(".") != wanted:
                 continue  # reply to a question we did not ask
             if reply.rcode == dns.RCODE_NXDOMAIN:
                 status = "nxdomain"

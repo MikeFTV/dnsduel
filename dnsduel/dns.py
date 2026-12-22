@@ -22,6 +22,14 @@ class DNSError(ValueError):
     """The packet is malformed."""
 
 
+def normalize_name(name: str) -> str:
+    """Return ``name`` as lowercase ASCII (punycode) without a trailing dot."""
+    try:
+        return name.rstrip(".").encode("idna").decode("ascii").lower()
+    except UnicodeError:
+        raise DNSError("bad label in %r" % name)
+
+
 def build_query(name: str, qtype: int = TYPE_A, qid: Optional[int] = None) -> bytes:
     """Return a standard recursive query packet for ``name``."""
     if qid is None:

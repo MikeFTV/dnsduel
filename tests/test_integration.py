@@ -130,3 +130,16 @@ def test_nodata_reply_is_not_ok():
     assert att[0].status == "nodata" and not att[0].addresses
     rep = analyze([r], att)[0]
     assert rep.ok == 0 and rep.state == "refused" and verdict([rep]) is None
+
+
+def test_idn_domain_is_answered():
+    with FakeServer("honest") as h:
+        att = run_probes([Resolver("h", "127.0.0.1", h.port)], ["bücher.de"], tries=1, timeout=0.5)
+    assert att[0].status == "ok"
+
+
+def test_empty_domains_is_an_error(capsys):
+    with pytest.raises(SystemExit) as e:
+        cli.main(["--domains", "", "--only", "custom"])
+    assert e.value.code == 2
+    assert "--domains is empty" in capsys.readouterr().err

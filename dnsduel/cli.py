@@ -154,7 +154,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     if args.tries < 1 or args.timeout <= 0:
         build_parser().error("--tries must be >= 1 and --timeout > 0")
-    domains = [d.strip() for d in args.domains.split(",") if d.strip()] if args.domains else DEFAULT_DOMAINS
+    domains = [d.strip() for d in args.domains.split(",") if d.strip()] if args.domains is not None else DEFAULT_DOMAINS
     if not domains:
         build_parser().error("--domains is empty")
     for d in domains:
